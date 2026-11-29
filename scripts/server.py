@@ -79,6 +79,7 @@ DEFAULTS = {
     "show_def": "after",
     "new_order": "star",
     "session_cap": 300,
+    "text_first": True,
 }
 
 
@@ -146,6 +147,7 @@ def all_cards():
 
 
 _MEDIA_CACHE = {"mtime": 0, "data": {}}
+_TEXT_CACHE = {"mtime": 0, "data": {}}
 _CAP = {"running": False, "word": None, "end": 0, "seconds": 0,
         "error": None, "mp4": None, "done": 0}
 _CAP_LOCK = threading.Lock()
@@ -163,6 +165,19 @@ def media_map():
     except Exception:
         pass
     return _MEDIA_CACHE["data"]
+
+
+def text_map():
+    """OCR 出来的文字卡片 {word: [{en, zh}]}。"""
+    path = os.path.join(DATA, "text_cards.json")
+    try:
+        mt = os.path.getmtime(path)
+        if mt != _TEXT_CACHE["mtime"]:
+            _TEXT_CACHE["data"] = json.load(open(path, encoding="utf-8"))
+            _TEXT_CACHE["mtime"] = mt
+    except Exception:
+        pass
+    return _TEXT_CACHE["data"]
 
 
 def median_duration():
@@ -253,6 +268,7 @@ def card_payload(key, card, st, now):
         "key": key, "word": w["word"], "phonetic": w["phonetic"],
         "def": w["def"], "star": w["star"], "n": w["n"],
         "media": f"media/{mp4}" if has_media else None,
+        "text": text_map().get(key) or [],
         "dur": med.get("dur") or 0,
         "has_video": key in VIDEO_INDEX,
         "state": state,

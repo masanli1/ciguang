@@ -180,24 +180,35 @@ function renderCard() {
   S.active = c;
   S.revealed = false;
   S.segs = null;
+  S.tc = 0;
   updateCounts();
+
+  const useText = (c.text || []).length > 0 && !S.forceVideo;
+  S.tcMode = useText;
+  S.forceVideo = false;
 
   const ivl = c.intervals || {};
   const stage = $("#stage");
   const bb = $("#backBrowse");
   if (bb) bb.style.display = S.single ? "" : "none";
-  stage.innerHTML = `
-    <div class="card-stage fade-in" id="cardStage">
-      <div class="wordline">
-        <div class="word">${escapeHtml(c.word)}
-          ${c.phonetic ? `<span class="phon">${escapeHtml(c.phonetic)}</span>` : ""}
-          ${c.star ? `<span class="star" title="大纲核心词">★</span>` : ""}
-        </div>
-        <div class="word-meta">${STATE_LABEL[c.state] || ""}
-          ${c.reps ? ` · 已复习 ${c.reps} 次` : " · 新词"}
-          ${c.lapses ? ` · 遗忘 ${c.lapses} 次` : ""}</div>
-      </div>
 
+  const textBlock = `
+      <div class="tcard" id="tcard">
+        <div class="tc-body">
+          <div class="tc-en" id="tcEn"></div>
+          <div class="tc-zh" id="tcZh"></div>
+        </div>
+        <div class="tc-nav">
+          <button class="ctl" id="tcPrev" title="上一句">‹</button>
+          <span class="tc-idx" id="tcIdx"></span>
+          <button class="ctl" id="tcNext" title="下一句">›</button>
+          <span class="ctl-sep"></span>
+          <button class="ctl" id="tcSpeak" title="朗读例句">🔊</button>
+          ${c.media ? '<button class="ctl" id="tcVideo">看视频</button>' : ""}
+        </div>
+      </div>`;
+
+  const videoBlock = `
       <div class="video-frame ${c.media ? "" : "no-video"}" id="vframe">
         ${c.media
           ? `<video id="v" playsinline preload="auto" src="${c.media}"></video>
@@ -215,7 +226,21 @@ function renderCard() {
         <button class="ctl" id="bSpeak" title="朗读单词">🔊</button>
         <span class="ctl-sep"></span>
         <button class="ctl" id="bFull" title="全屏">⛶</button>
+      </div>`;
+
+  stage.innerHTML = `
+    <div class="card-stage fade-in" id="cardStage">
+      <div class="wordline">
+        <div class="word">${escapeHtml(c.word)}
+          ${c.phonetic ? `<span class="phon">${escapeHtml(c.phonetic)}</span>` : ""}
+          ${c.star ? `<span class="star" title="大纲核心词">★</span>` : ""}
+        </div>
+        <div class="word-meta">${STATE_LABEL[c.state] || ""}
+          ${c.reps ? ` · 已复习 ${c.reps} 次` : " · 新词"}
+          ${c.lapses ? ` · 遗忘 ${c.lapses} 次` : ""}</div>
       </div>
+
+      ${useText ? textBlock : videoBlock}
 
       <div class="answer hidden-def ${S.revealed ? "revealed" : ""}" id="answer">
         ${S.revealed ? escapeHtml(c.def) : "点击显示释义，或按 S"}
@@ -228,14 +253,39 @@ function renderCard() {
         ${gradeBtn(4, "简单", ivl["4"], "4")}
       </div>
       <div class="study-hint">
-        <kbd>空格</kbd> 播放 · <kbd>1</kbd>–<kbd>4</kbd> 评分 · <kbd>S</kbd> 释义 ·
-        <kbd>R</kbd> 重播 · <kbd>→</kbd> 下一句
+        ${useText
+          ? `<kbd>←</kbd><kbd>→</kbd> 翻例句 · <kbd>1</kbd>–<kbd>4</kbd> 评分 · <kbd>S</kbd> 释义 · <kbd>R</kbd> 朗读`
+          : `<kbd>空格</kbd> 播放 · <kbd>1</kbd>–<kbd>4</kbd> 评分 · <kbd>S</kbd> 释义 · <kbd>R</kbd> 重播 · <kbd>→</kbd> 下一句`}
       </div>
     </div>`;
 
-  wireCard(c);
+  if (useText) wireText(c); else wireCard(c);
   updateCounts();
   prefetch(2);
+}
+
+function showTc(i) {
+  const c = S.active;
+  const pages = (c && c.text) || [];
+  if (!pages.length) return;
+  S.tc = Math.max(0, Math.min(pages.length - 1, i));
+  const p = pages[S.tc];
+  $("#tcEn").textContent = p.en || "";
+  $("#tcZh").textContent = p.zh || "";
+  $("#tcIdx").textContent = `${S.tc + 1} / ${pages.length}`;
+}
+
+function wireText(c) {
+  showTc(0);
+  $("#tcPrev").onclick = () => showTc(S.tc - 1);
+  $("#tcNext").onclick = () => showTc(S.tc + 1);
+  $("#tcSpeak").onclick = () => speak(((c.text[S.tc] || {}).en) || c.word);
+  const v = $("#tcVideo");
+  if (v) v.onclick = () => { S.forceVideo = true; renderCard(); };
+  $("#answer").onclick = () => revealDef();
+  document.querySelectorAll(".grade").forEach(b => {
+    b.onclick = () => grade(parseInt(b.dataset.g));
+  });
 }
 
 const prefetched = new Set();
@@ -246,7 +296,7 @@ function prefetch(ahead) {
     const c = S.cards[k];
     if (!c || c.media || !c.has_video || prefetched.has(k)) continue;
     prefetched.add(k);
-    fetch("api/ensure?key=" + encodeURIComponent(k)).catch(() => {});
+    fetch("/api/ensure?key=" + encodeURIComponent(k)).catch(() => {});
   }
 }
 
@@ -972,11 +1022,14 @@ document.addEventListener("keydown", e => {
   } else if (e.key.toLowerCase() === "s") {
     revealDef();
   } else if (e.key.toLowerCase() === "r") {
-    if (S.video) { S.video.currentTime = 0; S.video.play(); }
+    if (S.tcMode) {
+      const c = S.active; const p = (c.text || [])[S.tc];
+      if (p) speak(p.en);
+    } else if (S.video) { S.video.currentTime = 0; S.video.play(); }
   } else if (e.key === "ArrowRight") {
-    jumpSentence(1);
+    if (S.tcMode) showTc(S.tc + 1); else jumpSentence(1);
   } else if (e.key === "ArrowLeft") {
-    jumpSentence(-1);
+    if (S.tcMode) showTc(S.tc - 1); else jumpSentence(-1);
   }
 });
 
