@@ -1,0 +1,22 @@
+[
+ {"n": 1, "word": "abandon", "phonetic": "/əˈbændən/", "def": "vt. 抛弃，放弃；离弃", "star": true},
+ {"n": 2, "word": "ability", "phonetic": "/əˈbɪləti/", "def": "n. 能力，才能", "star": true},
+ {"n": 3, "word": "absorb", "phonetic": "/əbˈzɔːb/", "def": "vt. 吸收；吸引…的注意；理解", "star": false},
+ {"n": 4, "word": "academic", "phonetic": "/ˌækəˈdemɪk/", "def": "adj. 学术的；学院的 n. 大学教师", "star": true},
+ {"n": 5, "word": "access", "phonetic": "/ˈækses/", "def": "n. 通道；接近的机会 vt. 访问，存取", "star": true},
+ {"n": 6, "word": "accompany", "phonetic": "/əˈkʌmpəni/", "def": "vt. 陪伴；伴随；为…伴奏", "star": false},
+ {"n": 7, "word": "accurate", "phonetic": "/ˈækjərət/", "def": "adj. 准确的，精确的", "star": true},
+ {"n": 8, "word": "achieve", "phonetic": "/əˈtʃiːv/", "def": "vt. 达到，实现；完成", "star": true},
+ {"n": 9, "word": "acquire", "phonetic": "/əˈkwaɪə(r)/", "def": "vt. 获得，取得；学到", "star": true},
+ {"n": 10, "word": "adapt", "phonetic": "/əˈdæpt/", "def": "v. 适应；改编；使适合", "star": true},
+ {"n": 11, "word": "adequate", "phonetic": "/ˈædɪkwət/", "def": "adj. 足够的；适当的，胜任的", "star": false},
+ {"n": 12, "word": "admit", "phonetic": "/ədˈmɪt/", "def": "vt. 承认；准许进入；容纳", "star": true},
+ {"n": 13, "word": "adopt", "phonetic": "/əˈdɒpt/", "def": "vt. 收养；采用，采纳", "star": true},
+ {"n": 14, "word": "advance", "phonetic": "/ədˈvɑːns/", "def": "v. 前进；进展；提出 n. 前进；进步", "star": true},
+ {"n": 15, "word": "affect", "phonetic": "/əˈfekt/", "def": "vt. 影响；感动；假装", "star": true},
+ {"n": 16, "word": "afford", "phonetic": "/əˈfɔːd/", "def": "vt. 买得起；承担得起；提供", "star": false},
+ {"n": 17, "word": "aggressive", "phonetic": "/əˈɡresɪv/", "def": "adj. 侵略的；好斗的；积极进取的", "star": false},
+ {"n": 18, "word": "alternative", "phonetic": "/ɔːlˈtɜːnətɪv/", "def": "n. 可供选择的事物 adj. 可供替代的", "star": true},
+ {"n": 19, "word": "ambition", "phonetic": "/æmˈbɪʃn/", "def": "n. 雄心，抱负；追求的目标", "star": true},
+ {"n": 20, "word": "analyze", "phonetic": "/ˈænəlaɪz/", "def": "vt. 分析，解析", "star": true}
+]

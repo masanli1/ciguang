@@ -1,0 +1,20 @@
+# 运行时生成
+videos/
+data/videos.json
+data/media.json
+data/coverage.json
+data/progress.db
+data/*.db
+inbox/
+logs/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# 编译产物（用 swiftc 自行生成）
+scripts/ui/ui
+
+# macOS
+.DS_Store

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>词光 · 考研英语二单词视频记忆</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <aside class="rail">
+    <div class="brand">
+      <div class="brand-mark">词</div>
+      <div class="brand-text">
+        <b>词光</b>
+        <span>考研英语二</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item" data-view="study">
+        <span class="ico">▶</span><span>学习</span>
+      </button>
+      <button class="nav-item" data-view="channel">
+        <span class="ico">≫</span><span>连播</span>
+      </button>
+      <button class="nav-item" data-view="supplement">
+        <span class="ico">＋</span><span>补录</span>
+      </button>
+      <button class="nav-item" data-view="browse">
+        <span class="ico">▤</span><span>词库</span>
+      </button>
+      <button class="nav-item" data-view="stats">
+        <span class="ico">◔</span><span>数据</span>
+      </button>
+      <button class="nav-item" data-view="settings">
+        <span class="ico">⚙</span><span>设置</span>
+      </button>
+    </nav>
+
+    <div class="rail-foot">
+      <div class="streak" id="streak">
+        <div class="streak-num" id="streakNum">0</div>
+        <div class="streak-lbl">连续打卡 / 天</div>
+      </div>
+      <div class="rail-hint">FSRS 间隔重复</div>
+    </div>
+  </aside>
+
+  <main id="main" class="main"></main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
